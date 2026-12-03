@@ -1,0 +1,153 @@
+{
+  "jobs": [
+    {
+      "id": "job-5",
+      "lot": "LA",
+      "sku": "M-17"
+    },
+    {
+      "id": "job-6",
+      "lot": "LB",
+      "sku": "M-17"
+    }
+  ],
+  "print": [
+    {
+      "id": "p1",
+      "job": "job-5",
+      "label": "LBL-08"
+    },
+    {
+      "id": "p2",
+      "job": "job-5",
+      "label": "LBL-09"
+    },
+    {
+      "id": "p3",
+      "job": "job-6",
+      "label": "LBL-10"
+    }
+  ],
+  "scan": [
+    {
+      "run": "s1",
+      "tick": 874,
+      "label": "LBL-08"
+    },
+    {
+      "run": "s1",
+      "tick": 875,
+      "label": "LBL-09"
+    },
+    {
+      "run": "s2",
+      "tick": 1,
+      "label": "LBL-09"
+    },
+    {
+      "run": "s2",
+      "tick": 2,
+      "label": "LBL-10"
+    },
+    {
+      "run": "s2",
+      "tick": 3,
+      "label": null
+    }
+  ],
+  "anchors": [
+    {
+      "run": "s1",
+      "tick": 874,
+      "roll": "r7",
+      "from": 412
+    },
+    {
+      "run": "s2",
+      "tick": 2,
+      "roll": "r7",
+      "from": 415
+    },
+    {
+      "run": "s3",
+      "tick": 1,
+      "roll": "r8",
+      "from": 1
+    }
+  ],
+  "bins": [
+    {
+      "run": "gate2",
+      "tick": 50,
+      "path": "pass",
+      "roll": "r7",
+      "slot": 412
+    },
+    {
+      "run": "gate2",
+      "tick": 51,
+      "path": "isolate",
+      "roll": "r7",
+      "slot": 413
+    },
+    {
+      "run": "gate2",
+      "tick": 52,
+      "path": "isolate",
+      "roll": "r7",
+      "slot": 414
+    }
+  ],
+  "inspection": [
+    {
+      "roll": "r7",
+      "slot": 413,
+      "label": "LBL-09",
+      "witness": "I5",
+      "action": "destroyed"
+    },
+    {
+      "roll": "r7",
+      "slot": 414,
+      "label": "LBL-09",
+      "witness": "I6",
+      "action": "destroyed"
+    }
+  ],
+  "inspections": [
+    {
+      "id": "I5",
+      "action": "destroyed",
+      "roll": "r7",
+      "slot": 413,
+      "label": "LBL-09"
+    },
+    {
+      "id": "I6",
+      "action": "destroyed",
+      "roll": "r7",
+      "slot": 414,
+      "label": "LBL-09"
+    }
+  ],
+  "changes": [
+    {
+      "at": 410,
+      "station": "line-2",
+      "roll": "r7",
+      "job": "job-5"
+    },
+    {
+      "at": 415,
+      "station": "line-2",
+      "roll": "r7",
+      "job": "job-6"
+    },
+    {
+      "at": 1,
+      "station": "line-2",
+      "roll": "r8",
+      "job": "job-6"
+    }
+  ]
+}
