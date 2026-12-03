@@ -114,22 +114,6 @@
       "action": "destroyed"
     }
   ],
-  "inspections": [
-    {
-      "id": "I5",
-      "action": "destroyed",
-      "roll": "r7",
-      "slot": 413,
-      "label": "LBL-09"
-    },
-    {
-      "id": "I6",
-      "action": "destroyed",
-      "roll": "r7",
-      "slot": 414,
-      "label": "LBL-09"
-    }
-  ],
   "changes": [
     {
       "at": 410,
