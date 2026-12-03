@@ -17,6 +17,8 @@ test('现场来件包含用于联调的字段关系', () => {
   assert.equal(new Set(doubleLabels.map(row => row.run)).size, 2);
   assert.ok(input.anchors.some(anchor => !input.scan.some(row => row.run === anchor.run && row.tick === anchor.tick)));
   assert.ok(input.inspection.every(row => input.bins.some(bin => bin.roll === row.roll && bin.slot === row.slot && bin.path === 'isolate')));
+  assert.ok(input.spoolWire.some(row=>row.kind==='buffered' && row.epoch==='e1') && input.spoolWire.some(row=>row.epoch==='e2'));
+  assert.ok(input.cartonWire.findIndex(row=>row.kind==='send') < input.cartonWire.findIndex(row=>row.kind==='seen'));
 });
 
 test('消息保持资料顺序并原样送达本机接收端', async t => {

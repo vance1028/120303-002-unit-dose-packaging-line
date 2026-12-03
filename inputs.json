@@ -133,5 +133,85 @@
       "roll": "r8",
       "job": "job-6"
     }
+  ],
+  "spoolWire": [
+    {
+      "id": "cmd-51",
+      "at": 816,
+      "kind": "buffered",
+      "head": "h-A",
+      "epoch": "e1",
+      "job": "job-5",
+      "roll": "r7",
+      "lastSerial": 9
+    },
+    {
+      "id": "cmd-52",
+      "at": 821,
+      "kind": "cancel",
+      "head": "h-A",
+      "epoch": "e1",
+      "job": "job-5",
+      "roll": "r7",
+      "fromSlot": 413
+    },
+    {
+      "id": "cam-2",
+      "at": 823,
+      "kind": "alignment",
+      "epoch": "e1",
+      "head": "h-A",
+      "roll": "r7",
+      "fromSlot": 414
+    },
+    {
+      "id": "cmd-53",
+      "at": 826,
+      "kind": "buffered",
+      "head": "h-A",
+      "epoch": "e2",
+      "job": "job-6",
+      "roll": "r8",
+      "lastSerial": 1
+    },
+    {
+      "id": "cmd-54",
+      "at": 828,
+      "kind": "retired",
+      "head": "h-A",
+      "epoch": "e1",
+      "job": "job-5",
+      "roll": "r7",
+      "fromSlot": 415
+    }
+  ],
+  "cartonWire": [
+    {
+      "id": "p-42",
+      "kind": "cut",
+      "roll": "r7",
+      "children": [
+        "box-P",
+        "box-Q"
+      ]
+    },
+    {
+      "id": "p-43",
+      "kind": "send",
+      "carton": "box-P",
+      "destination": "A"
+    },
+    {
+      "id": "p-44",
+      "kind": "seen",
+      "carton": "box-Q",
+      "label": "LBL-09"
+    },
+    {
+      "id": "p-45",
+      "kind": "seen",
+      "carton": "box-P",
+      "label": "LBL-08"
+    }
   ]
 }
