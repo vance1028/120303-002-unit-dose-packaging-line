@@ -29,3 +29,56 @@
 发出控制或办理送达命令时使用 `op=command`，附请求 `id` 与业务 `data`。终端把收到的原命令写到标准输出，并回复同一 `id` 的 `kind=transport-ack`。该收讫回执仅表示终端收到字节。业务状态、动作结果或实物证明仍以对应现场来件为准。
 
 可把不同时间到达的记录放在一个文件的不同数据流中，也可为各设备进程提供不同资料文件。替身只交换所给来件，不推导设备动作或业务结果。基线测试会启动本机 TCP 及 HTTP。
+
+## 工位对账服务
+
+本仓库在 `src/`、`bin/` 提供一个可直接接在本地工位模拟器上的对账服务。它只处理合成标识，范围截至包装放行，不计算剂量。设备动作仍由现有印字、扫码、分流和收卷终端执行。
+
+### 启动
+
+    node bin/workstation.mjs serve --port 0 --ledger ./ledger.jsonl \
+      --terminal 9001:scan --terminal 9002:print --terminal 9003:cartonWire
+
+`--terminal` 可重复（也可用逗号分隔 `port:stream`）把现场终端常驻接入；服务启动后即持续收新消息，逐包判定，不等整天的表单到齐。`feed` 用于一次性重放资料文件：
+
+    node bin/workstation.mjs feed inputs.json
+    node bin/workstation.mjs poll 9001 scan --offset 0 --limit 50
+    node bin/workstation.mjs command 9001 c-1 release --data '{"label":"LBL-10"}'
+
+终端通讯沿用 `tools/fixture-peer.mjs` 的一行一个 JSON 协议。`transport-ack` 只表示终端收到字节，业务结果仍以后续设备来件为准。
+
+### HTTP 接口
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/health` | 存活与账本版本 |
+| GET | `/state?label=&roll=&carton=` | 当前逐包投影、边界段与可补打空位 |
+| GET | `/labels/:label` | 患者药包标签的可用性 |
+| GET | `/labels/:label/proof` | 批次证明（逐包证据链） |
+| GET | `/cartons/:id` | 收卷站按箱对账 |
+| GET | `/slots` | 当前可补打空位 |
+| GET | `/events?since=` | 从账本偏移读取事实 |
+| POST | `/streams/:stream` | 设备来件 `{record}` 或 `{records:[]}` |
+| POST | `/ingest` | 设备来件 `{stream, record}`（与联调发送端格式一致） |
+| POST | `/commands` | 班长办理命令 |
+| POST | `/cartons/:id/receipt` | 收卷站接收回执 |
+
+### 判定规则
+
+服务把每条到达的设备和办理记录按顺序写入追加账本，投影在每次读取时**重算**。因此乱序、重连、重复投递都不会改变最终判定；带业务 id 的流若同 id 异内容会以 `409 conflicting-fact` 拒绝，不静默覆盖。
+
+- **位置。** 扫码只在同一 `run`、同一走带段内、借助锚点定位。多组锚点给出不同槽位时记为 `position-boundary`，整个可能范围隔离，不四舍五入。控制器/电源重启后计数不可信的范围（`powerWire`、`controllerWire`）按卷号与槽位范围隔离。
+- **批次。** 按 `changes`（含班长 `changeover`）在卷上切段。槽位必须落在该工单段内，且印字意图属于同一工单，否则 `lot-mismatch`。换批前的旧药包不会被赋予新批号。
+- **同一标签多只实物。** 每条扫码/落盒建立独立实体。复验 `destroyed`/`absent` 只解除它对应的那一只；同标签仍有其他实体时是 `duplicate-label`。收到后一条正确扫码不会抹去先前的归属冲突。
+- **复验。** 位置/封签证据可解除对应槽位。标签已由复验确认在隔离盒中处置后，迟到的旧扫描只会得到 `disposed-label-rescan`，不会把标签重新变为可用。
+- **补打。** 只允许在 `blank-scan` 等有把握的空位补打；已分配给任何实体（含无法定位的标签）的槽位拒绝。已分配给未查明实体的标签不能重复使用。生效的补打单会使被替代的印字意图失效，旧印字结果不再代表同一打印意图，直到新的打印确认到达。
+- **取消打印。** `spoolWire` 中取消前已装入的标签段，在下一次对齐/收卷/新缓存之前作为 `stale-print-segment` 隔离；逐槽复验可解除。
+- **放行与冻结。** 证据完整的实体自动放行，并在账本写入一条冻结当时证据的 `auto-release`。首次放行后才发现冲突时，当前状态变为 `recall`（仍在厂内）或 `downstream-isolate`（已出站/已交付），首次放行证据保留不变。
+- **收卷站。** `/cartons/:id` 分开列出需实际隔离的实体、收卷站见证不存在的实体、箱内出现但已被见证销毁/不在场的 `unexplained` 实物、仍可领用的标签、其他可领用包与当前可补打空位；支持新增 `cut`、`send`、`seen`、`receipt`。
+- **不按总数。** 换批、断电或位置未定的段都落到具体卷/槽位；没有任何命令用总数替代逐包去向。
+
+### 测试
+
+    npm test
+
+`test/reconciliation.test.mjs` 覆盖上述每一条规则，并包含 HTTP、终端轮询与账本重开联调。
